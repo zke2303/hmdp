@@ -4,9 +4,6 @@ import cn.hutool.core.lang.UUID;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.hmdp.entity.Shop;
-import com.hmdp.mapper.ShopMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -125,15 +122,13 @@ public class CacheClient{
 
     /**
      * 通过逻辑过期解决缓存击穿
-     * @param keyPrefix
-     * @param id
-     * @param type
-     * @param dbFallback
-     * @param time
-     * @param timeUnit
-     * @return
-     * @param <R>
-     * @param <ID>
+     * @param keyPrefix key的前缀名称
+     * @param id 查询对象的id
+     * @param type 放回兑现的类型
+     * @param dbFallback sql查询语句
+     * @return 任意类型对象
+     * @param <R> 返回类型的泛型
+     * @param <ID> id的类型的泛型
      */
     public <R, ID> R queryWithLogicalExpire(String keyPrefix,
                                             ID id,
@@ -236,6 +231,6 @@ public class CacheClient{
         // 将封装的结果保存到redis中, 不设置TTL
         stringRedisTemplate.opsForValue().set(key,
                 JSONUtil.toJsonStr(redisData));
-    }
 
+    }
 }

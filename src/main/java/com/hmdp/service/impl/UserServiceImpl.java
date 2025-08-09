@@ -1,6 +1,7 @@
 package com.hmdp.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.bean.copier.CopyOptions;
 import cn.hutool.core.util.RandomUtil;
 import com.baomidou.mybatisplus.extension.conditions.query.QueryChainWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -20,6 +21,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import javax.servlet.http.HttpSession;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -102,15 +104,22 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         if (user == null) {
             // 不存在，则创建一个新用户保存到数据库中
             user = createUserWithPhone(phone);
+            save(user);
         }
-
-//        // 5.保存用户信息到session中
-//        session.setAttribute("user", BeanUtil.copyProperties(user, UserDTO.class));
 
         // 5.保存用户信息到redis中, 使用uuid作为token
         UserDTO userDTO = BeanUtil.copyProperties(user, UserDTO.class);
+        Map<String, Object> map =
+                BeanUtil.beanToMap(userDTO,new HashMap<>(), // 使用一个新的 HashMap 来存储转换结果
 
-        Map<String, Object> map = BeanUtil.beanToMap(userDTO);
+                        // 配置 CopyOptions，用于定制转换行为
+                        CopyOptions.create()
+                                // 忽略值为 null 的字段，即如果字段的值为 null，将不会添加到 Map 中
+                                .setIgnoreNullValue(true)
+
+                                // 设置字段值编辑器，在字段值转换时，将每个字段的值转化为字符串
+                                .setFieldValueEditor((fieldName, fieldValue) -> fieldValue.toString())
+                );
 
         String token = UUID.randomUUID().toString();
 
