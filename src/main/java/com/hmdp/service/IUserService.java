@@ -30,4 +30,23 @@ public interface IUserService extends IService<User> {
      * @param loginForm 登录参数，包含手机号、验证码；或者手机号、密码
      */
     Result login(LoginFormDTO loginForm, HttpSession session);
+
+    /**
+     * 获取当前登入用户的信息
+     * @return
+     */
+    Result getUserInfo();
+
+    /**
+     * 根据用户id查询用户的信息
+     * @param userId 用户id
+     * @return
+     */
+    Result queryUserById(Long userId);
+
+    /**
+     * 用户签到
+     * @return
+     */
+    Result sign();
 }

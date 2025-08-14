@@ -37,5 +37,23 @@ public interface IShopService extends IService<Shop> {
      * @param timeUnit 时间单位
      */
     void saveShopWithLogicalExpired(Long id, Long time, TimeUnit timeUnit);
+
+
+    /**
+     * 新增商铺信息
+     * @param shop 商铺数据
+     * @return 商铺id
+     */
+    Result saveShop(Shop shop);
+
+
+
+    /**
+     * 根据商铺类型分页查询商铺信息
+     * @param typeId 商铺类型
+     * @param current 页码
+     * @return 商铺列表
+     */
+    Result queryShopByType(Integer typeId, Integer current, Double x, Double y);
 }
 

@@ -14,16 +14,19 @@ import com.hmdp.service.IUserService;
 import com.hmdp.utils.RedisConstants;
 import com.hmdp.utils.RegexUtils;
 import com.hmdp.utils.SystemConstants;
+import com.hmdp.utils.UserHolder;
 import io.netty.util.internal.StringUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.tomcat.jni.Local;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Service;
 
 import javax.servlet.http.HttpSession;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -131,6 +134,52 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         stringRedisTemplate.expire(key, RedisConstants.LOGIN_USER_TTL, TimeUnit.SECONDS);
 
         return Result.ok(token);
+    }
+
+    @Override
+    public Result getUserInfo() {
+        // 获取当前登入的用户id
+        long userId = UserHolder.getUser().getId();
+        // 查询当前用户的信息
+        User user = getById(userId);
+        return Result.ok(user);
+    }
+
+    /**
+     * 根据用户id查询用户的信息
+     * @param userId 用户id
+     * @return
+     */
+    @Override
+    public Result queryUserById(Long userId) {
+        User user = getById(userId);
+        if (user == null) {
+            return Result.fail("用户不存在!");
+        }
+        // 封装成UserDTO对象
+        UserDTO userDTO = BeanUtil.copyProperties(user, UserDTO.class);
+        return Result.ok(userDTO);
+    }
+
+
+    /**
+     * 用户签到
+     * @return
+     */
+    @Override
+    public Result sign() {
+        // 1.获取当前用户id
+        Long userId = UserHolder.getUser().getId();
+        // 2.获取当前日期
+        String date = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM"));
+        // 3.拼接redis中的key
+        String key = RedisConstants.USER_SIGN_KEY + date + ":" + userId;
+        // 4.获取今天是这个月的第几天
+        int day = LocalDateTime.now().getDayOfMonth();
+        // 5.保存到redis中
+        stringRedisTemplate.opsForValue().setBit(key, day - 1, true);
+
+        return Result.ok();
     }
 
     private User createUserWithPhone(String phone) {

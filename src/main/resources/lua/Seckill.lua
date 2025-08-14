@@ -31,5 +31,5 @@ redis.call('INCRBY', stockKey, -1)
 redis.call('SADD', orderKey, userId)
 
 -- 将userId, orderId, voucherId保存到消息队列中
-redis.call('XADD', 'stream.orders', '*', 'userId', userId, 'voucherId', voucherId, 'orderId', orderId)
+redis.call('XADD', 'stream.orders', '*', 'userId', userId, 'voucherId', voucherId, 'id', orderId)
 return 0

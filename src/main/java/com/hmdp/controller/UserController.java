@@ -62,8 +62,7 @@ public class UserController {
 
     @GetMapping("/me")
     public Result me(){
-        // TODO 获取当前登录的用户并返回
-        return Result.fail("功能未完成");
+        return userService.getUserInfo();
     }
 
     @GetMapping("/info/{id}")
@@ -79,4 +78,34 @@ public class UserController {
         // 返回
         return Result.ok(info);
     }
+
+
+    /**
+     * 根据用户id查询用户的信息
+     * @param userId 用户id
+     * @return 用户信息
+     */
+    @GetMapping("/{id}")
+    public Result queryUserById(@PathVariable("id") Long userId){
+        return userService.queryUserById(userId);
+    }
+
+    /**
+     * 用户签到
+     * @return ok
+     */
+    @PostMapping("/sign")
+    public Result sign(){
+        return userService.sign();
+    }
+
+    /**
+     * 统计用户连续签到天数
+     * @return 返回连续登入的天数
+     */
+    @GetMapping("/sign/count")
+    public Result countSign(){
+        return null;
+    }
+
 }
